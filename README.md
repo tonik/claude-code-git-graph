@@ -32,10 +32,9 @@ Then start a new session.
 
 ## Use
 
-- In a project that uses git, the pane opens by itself when a session starts.
-- Type `/git-graph` to open it any time.
+- Type `/git-graph` to open the pane. It never opens by itself, so once you close it, it stays closed.
 - Hover a commit to see its full message, author and date.
-- It redraws every 10 seconds and right after Claude runs a command.
+- While the pane is open, it redraws every 10 seconds and right after Claude runs a command.
 
 ## What it does on your computer
 

@@ -474,6 +474,11 @@ function draw(
   return { source, width: W, height: H }
 }
 
+// Runs git only while the pane is open, so a closed pane costs nothing.
+async function refreshIfOpen($: EngineInterface): Promise<void> {
+  if ((await $.ui.panes()).some(pane => pane.id === PANE)) await refresh($)
+}
+
 export const register: Register = on => {
   let poll: { cancel: () => void } | undefined
 
@@ -482,14 +487,10 @@ export const register: Register = on => {
       name: 'git-graph',
       description: 'Show the git commit graph in a pane beside the chat',
     })
-    await refresh($)
-    // Open by itself only in a git repository; elsewhere /git-graph still opens it.
-    if ((await read($, graph)).error === null) {
-      void $.ui.open({ id: PANE, title: TITLE })
-    }
-
+    // The pane opens only on /git-graph, never by itself: a person who closed
+    // it does not see it come back in the next session.
     poll?.cancel()
-    poll = $.clock.every(POLL_MS, () => void refresh($).catch(() => undefined))
+    poll = $.clock.every(POLL_MS, () => void refreshIfOpen($).catch(() => undefined))
 
     return next(e)
   })
@@ -504,7 +505,7 @@ export const register: Register = on => {
   // Commits usually happen through Bash: redraw right after one finishes.
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const result = await next(e)
-    refresh($).catch(() => undefined)
+    refreshIfOpen($).catch(() => undefined)
 
     return result
   })
